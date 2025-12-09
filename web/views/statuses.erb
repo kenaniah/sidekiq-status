@@ -5,6 +5,21 @@
   <h3 class="wi">Recent job statuses</h3>
   <div class="nav-container">
     <%= erb :_paging, locals: { url: "#{root_path}statuses" } %>
+    <div class="filter-worker">
+      <form action="statuses" method="get" class="search-form">
+        <input type="text" name="worker" class="form-control search-input" placeholder="Search worker..." value="<%= h(safe_url_params("worker") || '') %>" />
+        <% if safe_url_params("status") %>
+          <input type="hidden" name="status" value="<%= h(safe_url_params("status")) %>" />
+        <% end %>
+        <% if safe_url_params("per_page") %>
+          <input type="hidden" name="per_page" value="<%= h(safe_url_params("per_page")) %>" />
+        <% end %>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <% if safe_url_params("worker") && !safe_url_params("worker").empty? %>
+          <a href="?<%= qparams(worker: nil) %>" class="btn btn-default btn-sm">Clear</a>
+        <% end %>
+      </form>
+    </div>
     <div class="filter-status">
       Filter Status:&nbsp;
       <select class="form-control">

@@ -60,6 +60,12 @@ module Sidekiq::Status
           @statuses = @statuses.select {|job_status| job_status["status"] == safe_url_params("status") }
         end
 
+        # Filter by worker name (case-insensitive partial match)
+        if safe_url_params("worker") && !safe_url_params("worker").empty?
+          worker_query = safe_url_params("worker").downcase
+          @statuses = @statuses.select {|job_status| job_status["worker"]&.downcase&.include?(worker_query) }
+        end
+
         # Sidekiq pagination
         @total_size = @statuses.count
         @count = safe_url_params("per_page") ? safe_url_params("per_page").to_i : Sidekiq::Status::Web.default_per_page
@@ -154,7 +160,7 @@ else
   Sidekiq::Web.tabs["Statuses"] = "statuses"
 end
 
-["per_page", "sort_by", "sort_dir", "status"].each do |key|
+["per_page", "sort_by", "sort_dir", "status", "worker"].each do |key|
   Sidekiq::WebHelpers::SAFE_QPARAMS.push(key)
 end
 

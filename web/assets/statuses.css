@@ -45,11 +45,22 @@
   display: flex;
   align-items: center;
 }
-.nav-container .per-page, .filter-status {
+.nav-container .per-page, .filter-status, .filter-worker {
   display: flex;
   align-items: center;
   margin: 20px 0 20px 10px;
   white-space: nowrap;
+}
+.filter-worker .search-form {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.filter-worker .search-input {
+  width: 180px;
+}
+.filter-worker .btn {
+  padding: 4px 10px;
 }
 .nav-container .per-page SELECT {
   margin: 0 0 0 5px;
