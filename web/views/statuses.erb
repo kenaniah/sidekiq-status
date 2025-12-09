@@ -49,7 +49,7 @@
       <% secs = Time.now.to_i - container["updated_at"].to_i %>
       <td class='center nowrap' title="<%= Time.at(container["updated_at"].to_i) %>">
         <% if secs > 0 %>
-          <%= ChronicDuration.output(secs, :weeks => true, :units => 2) %> ago
+          <%= format_duration(secs) %> ago
         <% else %>
           Now
         <% end %>
@@ -65,12 +65,12 @@
       </td>
       <td class='center nowrap'>
         <% unless container["elapsed"].nil? %>
-          <%= ChronicDuration.output(container["elapsed"].to_i, :weeks => true, :units => 2) || '0 secs' %>
+          <%= format_duration(container["elapsed"].to_i) %>
         <% end %>
       </td>
       <td class='center nowrap'>
         <% if container["eta"] %>
-          <%= ChronicDuration.output(container["eta"].to_i, :weeks => true, :units => 2) %>
+          <%= format_duration(container["eta"].to_i) %>
         <% end %>
       </td>
       <td>

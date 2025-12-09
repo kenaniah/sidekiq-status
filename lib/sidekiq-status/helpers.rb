@@ -78,6 +78,44 @@ module Sidekiq::Status
         ["worker", "status", "updated_at", "pct_complete", "message", "args", "elapsed"].include?(value)
       end
 
+      def format_duration(seconds)
+        return "0 secs" if seconds.nil?
+
+        seconds = seconds.to_i
+        return "0 secs" if seconds <= 0
+        units = []
+
+        if seconds >= 604800  # weeks
+          weeks = seconds / 604800
+          seconds %= 604800
+          units << "#{weeks} #{weeks == 1 ? 'week' : 'weeks'}"
+        end
+
+        if seconds >= 86400  # days
+          days = seconds / 86400
+          seconds %= 86400
+          units << "#{days} #{days == 1 ? 'day' : 'days'}"
+        end
+
+        if seconds >= 3600  # hours
+          hours = seconds / 3600
+          seconds %= 3600
+          units << "#{hours} #{hours == 1 ? 'hr' : 'hrs'}"
+        end
+
+        if seconds >= 60  # minutes
+          mins = seconds / 60
+          seconds %= 60
+          units << "#{mins} #{mins == 1 ? 'min' : 'mins'}"
+        end
+
+        if seconds > 0 || units.empty?
+          units << "#{seconds} #{seconds == 1 ? 'sec' : 'secs'}"
+        end
+
+        units.first(2).join(" ")
+      end
+
       def retry_job_action
         job = Sidekiq::RetrySet.new.find_job(safe_url_params("jid"))
         job ||= Sidekiq::DeadSet.new.find_job(safe_url_params("jid"))

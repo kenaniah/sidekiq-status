@@ -61,7 +61,7 @@
         <th>Elapsed Time</th>
         <td>
           <% unless @status["elapsed"].nil? %>
-            <%= ChronicDuration.output(@status["elapsed"].to_i, :weeks => true, :units => 2) || '0 secs' %>
+            <%= format_duration(@status["elapsed"].to_i) %>
           <% else %>
             <i>n/a</i>
           <% end %>
@@ -81,7 +81,7 @@
         <th>ETA</th>
         <td>
           <% if @status["eta"] %>
-            <%= ChronicDuration.output(@status["eta"].to_i, :weeks => true, :units => 2) %>
+            <%= format_duration(@status["eta"].to_i) %>
           <% else %>
             <i>n/a</i>
           <% end %>
@@ -114,7 +114,7 @@
             <br><small class="text-muted">
               <% secs = Time.now.to_i - @status["updated_at"].to_i %>
               <% if secs > 0 %>
-                (<%= ChronicDuration.output(secs, :weeks => true, :units => 2) %> ago)
+                (<%= format_duration(secs) %> ago)
               <% else %>
                 (now)
               <% end %>

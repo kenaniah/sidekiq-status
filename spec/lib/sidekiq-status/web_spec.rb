@@ -3,6 +3,65 @@ require 'sidekiq-status/web'
 require 'rack/test'
 require 'base64'
 
+describe Sidekiq::Status::Web::Helpers do
+  let(:helper) { Class.new { include Sidekiq::Status::Web::Helpers }.new }
+
+  describe '#format_duration' do
+    it 'returns "0 secs" for nil' do
+      expect(helper.format_duration(nil)).to eq("0 secs")
+    end
+
+    it 'returns "0 secs" for zero' do
+      expect(helper.format_duration(0)).to eq("0 secs")
+    end
+
+    it 'returns "0 secs" for negative values' do
+      expect(helper.format_duration(-10)).to eq("0 secs")
+    end
+
+    it 'formats seconds only' do
+      expect(helper.format_duration(45)).to eq("45 secs")
+    end
+
+    it 'formats single second' do
+      expect(helper.format_duration(1)).to eq("1 sec")
+    end
+
+    it 'formats minutes and seconds' do
+      expect(helper.format_duration(90)).to eq("1 min 30 secs")
+    end
+
+    it 'formats minutes only when no remaining seconds' do
+      expect(helper.format_duration(120)).to eq("2 mins")
+    end
+
+    it 'formats hours and minutes' do
+      expect(helper.format_duration(3660)).to eq("1 hr 1 min")
+    end
+
+    it 'formats hours only when no remaining minutes' do
+      expect(helper.format_duration(7200)).to eq("2 hrs")
+    end
+
+    it 'formats days and hours' do
+      expect(helper.format_duration(90000)).to eq("1 day 1 hr")
+    end
+
+    it 'formats weeks and days' do
+      expect(helper.format_duration(694800)).to eq("1 week 1 day")
+    end
+
+    it 'limits output to 2 units' do
+      # 1 week + 2 days + 3 hours should only show "1 week 2 days"
+      expect(helper.format_duration(788400)).to eq("1 week 2 days")
+    end
+
+    it 'handles string input by converting to integer' do
+      expect(helper.format_duration("90")).to eq("1 min 30 secs")
+    end
+  end
+end
+
 describe 'sidekiq status web' do
   include Rack::Test::Methods
 
