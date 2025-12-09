@@ -16,7 +16,6 @@ Gem::Specification.new do |gem|
   gem.version       = Sidekiq::Status::VERSION
 
   gem.add_dependency                  'sidekiq', '>= 7', '< 9'
-  gem.add_dependency                  'chronic_duration'
   gem.add_dependency                  'logger'
   gem.add_dependency                  'base64'
   gem.add_development_dependency      'appraisal'
