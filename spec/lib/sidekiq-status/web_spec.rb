@@ -150,4 +150,68 @@ describe 'sidekiq status web' do
 
     expect(last_response.status).to eq(405)
   end
+
+  it 'allows filtering the list of jobs by worker name' do
+    capture_status_updates(2) do
+      LongJob.perform_async(0.5)
+    end
+
+    get '/statuses?worker=LongJob'
+    expect(last_response).to be_ok
+    expect(last_response.body).to match(/#{job_id}/)
+    expect(last_response.body).to match(/LongJob/)
+  end
+
+  it 'filters jobs by worker name case-insensitively' do
+    capture_status_updates(2) do
+      LongJob.perform_async(0.5)
+    end
+
+    get '/statuses?worker=longjob'
+    expect(last_response).to be_ok
+    expect(last_response.body).to match(/#{job_id}/)
+    expect(last_response.body).to match(/LongJob/)
+  end
+
+  it 'filters jobs by partial worker name match' do
+    capture_status_updates(2) do
+      LongJob.perform_async(0.5)
+    end
+
+    get '/statuses?worker=Long'
+    expect(last_response).to be_ok
+    expect(last_response.body).to match(/#{job_id}/)
+    expect(last_response.body).to match(/LongJob/)
+  end
+
+  it 'returns no jobs when worker filter does not match' do
+    capture_status_updates(2) do
+      LongJob.perform_async(0.5)
+    end
+
+    get '/statuses?worker=NonExistentJob'
+    expect(last_response).to be_ok
+    expect(last_response.body).to_not match(/LongJob/)
+  end
+
+  it 'combines worker and status filters' do
+    capture_status_updates(2) do
+      LongJob.perform_async(0.5)
+    end
+
+    get '/statuses?worker=LongJob&status=working'
+    expect(last_response).to be_ok
+    expect(last_response.body).to match(/#{job_id}/)
+    expect(last_response.body).to match(/LongJob/)
+  end
+
+  it 'shows search input with current worker filter value' do
+    capture_status_updates(2) do
+      LongJob.perform_async(0.5)
+    end
+
+    get '/statuses?worker=LongJob'
+    expect(last_response).to be_ok
+    expect(last_response.body).to match(/value="LongJob"/)
+  end
 end
