@@ -430,7 +430,7 @@ This gem provides a comprehensive extension to Sidekiq's web interface that allo
 - **Responsive Design** - Works on desktop and mobile
 - **Dark Mode Support** - Integrates with Sidekiq's theme
 
-![Sidekiq Status Web](web/sidekiq-status-web.png)
+![Sidekiq Status Web](docs/images/sidekiq-status-web.png)
 
 The main statuses page shows:
 - Job ID and worker class
@@ -440,7 +440,7 @@ The main statuses page shows:
 - Last updated timestamp
 - Custom actions (stop, retry, delete)
 
-![Sidekiq Status Web](web/sidekiq-status-single-web.png)
+![Sidekiq Status Web](docs/images/sidekiq-status-single-web.png)
 
 The individual job page provides:
 - Complete job metadata

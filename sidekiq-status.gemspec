@@ -8,7 +8,7 @@ Gem::Specification.new do |gem|
   gem.homepage      = 'https://github.com/kenaniah/sidekiq-status'
   gem.license       = 'MIT'
 
-  gem.files         = `git ls-files`.split($\)
+  gem.files         = `git ls-files lib web`.split($/) + ["CHANGELOG.md", "LICENSE", "README.md"]
   gem.test_files    = gem.files.grep(%r{^(test|spec|features)/})
   gem.name          = 'sidekiq-status'
   gem.require_paths = ['lib']
