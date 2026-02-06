@@ -35,6 +35,10 @@ module Sidekiq::Status
     end
 
     def cancel(job_id, job_unix_time = nil)
+      if job_unix_time.nil?
+        scheduled_at = get(job_id, :scheduled_at)
+        job_unix_time = scheduled_at.to_f if scheduled_at && !scheduled_at.empty?
+      end
       delete_and_unschedule(job_id, job_unix_time)
     end
 
@@ -82,6 +86,11 @@ module Sidekiq::Status
 
     def ended_at(job_id)
       get(job_id, :ended_at)&.to_i
+    end
+
+    def scheduled_at(job_id)
+      val = get(job_id, :scheduled_at)
+      val&.to_f
     end
 
     def eta(job_id)

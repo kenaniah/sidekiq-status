@@ -1,5 +1,5 @@
 module Sidekiq::Status::Storage
-  RESERVED_FIELDS=%w(status stop enqueued_at started_at updated_at ended_at).freeze
+  RESERVED_FIELDS=%w(status stop enqueued_at started_at updated_at ended_at scheduled_at).freeze
   BATCH_LIMIT = 500
 
   protected

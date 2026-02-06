@@ -63,4 +63,26 @@ describe Sidekiq::Status::ClientMiddleware do
     end
 
   end
+
+  describe "with scheduled jobs" do
+    it "stores scheduled_at in status hash" do
+      scheduled_time = Time.now.to_f + 3600
+      StubJob.perform_at(scheduled_time)
+      expect(redis.hget("sidekiq:status:#{job_id}", "scheduled_at")).to eq(scheduled_time.to_s)
+    end
+
+    it "extends TTL to cover scheduled time plus default expiration" do
+      delay = 7200
+      scheduled_time = Time.now.to_f + delay
+      StubJob.perform_at(scheduled_time)
+      ttl = redis.ttl("sidekiq:status:#{job_id}")
+      expect(ttl).to be > Sidekiq::Status::DEFAULT_EXPIRY
+      expect(ttl).to be <= delay + Sidekiq::Status::DEFAULT_EXPIRY
+    end
+
+    it "does not store scheduled_at for immediate jobs" do
+      StubJob.perform_async
+      expect(redis.hget("sidekiq:status:#{job_id}", "scheduled_at")).to be_nil
+    end
+  end
 end

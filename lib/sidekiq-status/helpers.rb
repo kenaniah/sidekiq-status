@@ -1,7 +1,7 @@
 module Sidekiq::Status
   module Web
     module Helpers
-      COMMON_STATUS_HASH_KEYS = %w(enqueued_at started_at updated_at ended_at jid status worker args label pct_complete total at message elapsed eta)
+      COMMON_STATUS_HASH_KEYS = %w(enqueued_at started_at updated_at ended_at scheduled_at jid status worker args label pct_complete total at message elapsed eta)
 
       def safe_url_params(key)
         return url_params(key) if Sidekiq.major_version >= 8

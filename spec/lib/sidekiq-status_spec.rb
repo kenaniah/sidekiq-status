@@ -139,6 +139,37 @@ describe Sidekiq::Status do
         expect(redis.zrange "schedule", 0, -1, withscores: true).to be_empty
       end
     end
+
+    it "automatically uses scheduled_at to cancel without explicit timestamp" do
+      allow(SecureRandom).to receive(:hex).once.and_return(job_id)
+      start_server do
+        scheduled_time = Time.now.to_i + 3600
+        LongJob.perform_at(scheduled_time)
+
+        expect(Sidekiq::Status.scheduled_at(job_id)).to be_within(1).of(scheduled_time)
+        expect(Sidekiq::Status.cancel(job_id)).to be_truthy
+        expect(redis.zrange("schedule", 0, -1, withscores: true)).to be_empty
+      end
+    end
+  end
+
+  describe ".scheduled_at" do
+    it "returns scheduled_at for a scheduled job" do
+      allow(SecureRandom).to receive(:hex).once.and_return(job_id)
+      scheduled_time = Time.now.to_f + 3600
+      start_server do
+        LongJob.perform_at(scheduled_time)
+        expect(Sidekiq::Status.scheduled_at(job_id)).to be_within(0.01).of(scheduled_time)
+      end
+    end
+
+    it "returns nil for an immediate job" do
+      allow(SecureRandom).to receive(:hex).once.and_return(job_id)
+      start_server do
+        LongJob.perform_async
+        expect(Sidekiq::Status.scheduled_at(job_id)).to be_nil
+      end
+    end
   end
 
   describe ".stop!" do
