@@ -1,12 +1,12 @@
-require 'sidekiq-status/version'
-require 'sidekiq-status/sidekiq_extensions'
-require 'sidekiq-status/storage'
-require 'sidekiq-status/worker'
-require 'sidekiq-status/redis_client_adapter'
-require 'sidekiq-status/redis_adapter'
-require 'sidekiq-status/client_middleware'
-require 'sidekiq-status/server_middleware'
-require 'sidekiq-status/web' if defined?(Sidekiq::Web)
+require_relative 'sidekiq-status/version'
+require_relative 'sidekiq-status/sidekiq_extensions'
+require_relative 'sidekiq-status/storage'
+require_relative 'sidekiq-status/worker'
+require_relative 'sidekiq-status/redis_client_adapter'
+require_relative 'sidekiq-status/redis_adapter'
+require_relative 'sidekiq-status/client_middleware'
+require_relative 'sidekiq-status/server_middleware'
+require_relative 'sidekiq-status/web' if defined?(Sidekiq::Web)
 require 'chronic_duration'
 
 module Sidekiq::Status
