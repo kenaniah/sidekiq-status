@@ -40,7 +40,15 @@ module Sidekiq::Status
           args: display_args(msg, queue),
           enqueued_at: Time.now.to_i
         }
-        store_for_id msg['jid'], initial_metadata, job_class.new.expiration || @expiration, redis_pool
+        initial_metadata[:scheduled_at] = msg['at'] if msg['at']
+
+        expiration = job_class.new.expiration || @expiration
+        if msg['at']
+          delay = msg['at'].to_f - Time.now.to_f
+          expiration = (expiration || Sidekiq::Status::DEFAULT_EXPIRY) + [delay.ceil, 0].max
+        end
+
+        store_for_id msg['jid'], initial_metadata, expiration, redis_pool
       end
 
       yield
