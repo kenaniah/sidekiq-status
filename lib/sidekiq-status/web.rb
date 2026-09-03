@@ -33,17 +33,21 @@ module Sidekiq::Status
       app.get '/statuses' do
 
         jids = Sidekiq::Status.redis_adapter do |conn|
-          conn.scan(match: 'sidekiq:status:*', count: 100).map do |key|
+          conn.scan(match: 'sidekiq:status:*', count: 1_000).map do |key|
             key.split(':').last
           end.uniq
         end
         @statuses = []
 
-        jids.each do |jid|
-          status = Sidekiq::Status::get_all jid
-          next if !status || status.count < 2
-          status = add_details_to_status(status)
-          @statuses << status
+        jids.each_slice(1_000) do |batch|
+          hashes = Sidekiq::Status.redis_adapter do |conn|
+            conn.pipelined { |pipeline| batch.each { |jid| pipeline.hgetall("sidekiq:status:#{jid}") } }
+          end
+
+          hashes.each do |status|
+            next if !status || status.count < 2
+            @statuses << add_details_to_status(status)
+          end
         end
 
         sort_by = has_sort_by?(safe_url_params("sort_by")) ? safe_url_params("sort_by") : "updated_at"

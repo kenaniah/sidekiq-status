@@ -12,7 +12,7 @@ class Sidekiq::Status::RedisAdapter
     @client.zrangebyscore key, options[:start], options[:end], limit: [options[:offset], options[:limit]]
   end
 
-  def method_missing(method, *args)
-    @client.send(method, *args)
+  def method_missing(method, *args, &block)
+    @client.send(method, *args, &block)
   end
 end

@@ -41,19 +41,19 @@ module Sidekiq::Status
 
       def pct_complete(status)
         return 100 if status['status'] == 'complete'
-        Sidekiq::Status::pct_complete(status['jid']) || 0
+        status['pct_complete'].to_i
       end
 
       def elapsed(status)
-        started = Sidekiq::Status.started_at(status['jid'])
+        started = status['started_at']
         return nil unless started
         case status['status']
         when 'complete', 'failed', 'stopped', 'interrupted'
-          ended = Sidekiq::Status.ended_at(status['jid'])
+          ended = status['ended_at']
           return nil unless ended
-          ended - started
+          ended.to_i - started.to_i
         when 'working', 'retrying'
-          Time.now.to_i - started
+          Time.now.to_i - started.to_i
         end
       end
 
